@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title><%= threat.name %> - SentinelAI</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/style.css"></head><body>
+<nav class="topbar"><div class="nav-brand"><span class="brand-icon">🛡️</span><span class="brand-text">SentinelAI</span></div><div class="nav-links"><a href="/" class="nl">← Dashboard</a></div></nav>
+<main class="main">
+<div class="threat-detail">
+<div class="td-header"><div><h1><%= threat.name %></h1><p><%= threat.type %> · Target: <%= threat.target %> · Last Seen: <%= threat.lastSeen %></p></div><span class="td-status"><%= threat.status %></span></div>
+<div class="td-section"><h3>🎯 Indicators of Compromise (IOCs)</h3><div class="td-iocs"><% threat.indicators.forEach(i => { %><span class="td-ioc"><%= i %></span><% }) %></div></div>
+<div class="td-section"><h3>⚡ MITRE ATT&CK Techniques</h3><div class="td-ttps"><% threat.ttps.forEach(tp => { %><span class="td-ttp"><%= tp %></span><% }) %></div></div>
+<div class="td-section"><h3>📊 Confidence</h3><p style="font-size:24px;font-weight:700;color:#f87171"><%= threat.confidence %>%</p></div>
+<div class="td-section"><h3>🛡️ Recommendations</h3><ul style="margin-left:20px;color:var(--text2);line-height:1.8"><li>Block all IOCs at perimeter firewall</li><li>Isolate affected endpoints</li><li>Reset compromised credentials</li><li>Collect forensic artifacts</li><li>Monitor for lateral movement</li></ul></div>
+</div>
+</main></body></html>

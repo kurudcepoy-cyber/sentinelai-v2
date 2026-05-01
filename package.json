@@ -1,0 +1,1 @@
+{"name":"sentinelai","version":"1.0.0","description":"AI-Powered Threat Detection SOC","main":"server.js","scripts":{"start":"node server.js"},"dependencies":{"express":"^4.21.0","ejs":"^3.1.10"}}

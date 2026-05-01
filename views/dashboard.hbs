@@ -1,0 +1,340 @@
+{{!-- Stats Grid --}}
+<section class="stats-grid">
+  <div class="stat-card stat-critical">
+    <div class="stat-icon">⚠️</div>
+    <div class="stat-content">
+      <div class="stat-value">{{stats.activeThreats}}</div>
+      <div class="stat-label">Active Threats</div>
+    </div>
+    <div class="stat-trend up">+12%</div>
+  </div>
+  <div class="stat-card stat-danger">
+    <div class="stat-icon">🔴</div>
+    <div class="stat-content">
+      <div class="stat-value">{{stats.criticalAlerts}}</div>
+      <div class="stat-label">Critical Alerts</div>
+    </div>
+    <div class="stat-trend up">+3</div>
+  </div>
+  <div class="stat-card stat-warning">
+    <div class="stat-icon">🎯</div>
+    <div class="stat-content">
+      <div class="stat-value">{{stats.iocsDetected}}</div>
+      <div class="stat-label">IOCs Detected</div>
+    </div>
+    <div class="stat-trend up">+28</div>
+  </div>
+  <div class="stat-card stat-info">
+    <div class="stat-icon">⚡</div>
+    <div class="stat-content">
+      <div class="stat-value">{{stats.meanTimeToRespond}}</div>
+      <div class="stat-label">Mean Time to Respond</div>
+    </div>
+    <div class="stat-trend down">-18%</div>
+  </div>
+  <div class="stat-card stat-success">
+    <div class="stat-icon">🤖</div>
+    <div class="stat-content">
+      <div class="stat-value">{{stats.agentsOnline}}/4</div>
+      <div class="stat-label">AI Agents Online</div>
+    </div>
+    <div class="stat-trend neutral">100%</div>
+  </div>
+  <div class="stat-card stat-accent">
+    <div class="stat-icon">🔍</div>
+    <div class="stat-content">
+      <div class="stat-value">{{stats.investigationsActive}}</div>
+      <div class="stat-label">Active Investigations</div>
+    </div>
+    <div class="stat-trend neutral">{{stats.feedsMonitored}} feeds</div>
+  </div>
+</section>
+
+{{!-- Threat Level Gauge + AI Analysis --}}
+<section class="dual-panel">
+  <div class="panel threat-gauge-panel">
+    <div class="panel-header">
+      <h2>🎯 Global Threat Assessment</h2>
+      <span class="panel-badge live">LIVE</span>
+    </div>
+    <div class="threat-gauge">
+      <div class="gauge-ring">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#1f1111" stroke-width="10"/>
+          <circle cx="60" cy="60" r="52" fill="none" stroke="url(#gaugeGrad)" stroke-width="10"
+            stroke-dasharray="{{stats.threatScore}} 100" stroke-dashoffset="25"
+            stroke-linecap="round" transform="rotate(-90 60 60)"/>
+          <defs>
+            <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#dc2626"/>
+              <stop offset="100%" stop-color="#ef4444"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="gauge-value">{{stats.threatScore}}</div>
+        <div class="gauge-label">/ 100</div>
+      </div>
+      <div class="gauge-details">
+        <div class="gauge-detail">
+          <span class="gd-label">Network Risk</span>
+          <div class="gd-bar"><div class="gd-fill" style="width:82%;background:#ef4444"></div></div>
+          <span class="gd-val">82%</span>
+        </div>
+        <div class="gauge-detail">
+          <span class="gd-label">Endpoint Risk</span>
+          <div class="gd-bar"><div class="gd-fill" style="width:67%;background:#f97316"></div></div>
+          <span class="gd-val">67%</span>
+        </div>
+        <div class="gauge-detail">
+          <span class="gd-label">Identity Risk</span>
+          <div class="gd-bar"><div class="gd-fill" style="width:91%;background:#dc2626"></div></div>
+          <span class="gd-val">91%</span>
+        </div>
+        <div class="gauge-detail">
+          <span class="gd-label">Cloud Risk</span>
+          <div class="gd-bar"><div class="gd-fill" style="width:54%;background:#eab308"></div></div>
+          <span class="gd-val">54%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel ai-analysis-panel">
+    <div class="panel-header">
+      <h2>🤖 AI Threat Analysis</h2>
+      <span class="panel-badge">MiMo V2.5 Pro</span>
+    </div>
+    <div class="ai-input-group">
+      <input type="text" id="aiIndicator" placeholder="Enter IP, hash, domain, or URL..." class="ai-input">
+      <select id="aiType" class="ai-select">
+        <option value="auto">Auto-Detect</option>
+        <option value="ip">IP Address</option>
+        <option value="hash">File Hash</option>
+        <option value="domain">Domain</option>
+      </select>
+      <button id="aiAnalyzeBtn" class="ai-btn" onclick="runAnalysis()">
+        <span class="btn-icon">🔬</span> Analyze
+      </button>
+    </div>
+    <div id="aiResult" class="ai-result" style="display:none">
+      <div class="ai-result-header">
+        <span id="aiVerdict" class="ai-verdict"></span>
+        <span id="aiConfidence" class="ai-confidence"></span>
+      </div>
+      <div id="aiThreat" class="ai-threat-desc"></div>
+      <div id="aiRecommendations" class="ai-recommendations"></div>
+      <div id="aiMitre" class="ai-mitre"></div>
+      <div id="aiMeta" class="ai-meta"></div>
+    </div>
+    <div id="aiLoading" class="ai-loading" style="display:none">
+      <div class="loading-spinner"></div>
+      <span>AI analyzing indicator...</span>
+    </div>
+  </div>
+</section>
+
+{{!-- Threat Feeds --}}
+<section class="panel">
+  <div class="panel-header">
+    <h2>📡 Threat Intelligence Feeds</h2>
+    <span class="panel-count">{{threatFeeds.length}} active</span>
+  </div>
+  <div class="feed-grid">
+    {{#each threatFeeds}}
+    <div class="feed-card" style="border-left-color: {{this.color}}">
+      <div class="feed-header">
+        <div class="feed-name">{{this.name}}</div>
+        <span class="feed-status {{this.status}}">{{this.status}}</span>
+      </div>
+      <div class="feed-source">{{this.source}}</div>
+      <div class="feed-stats">
+        <div class="feed-stat">
+          <span class="fs-val">{{this.iocs}}</span>
+          <span class="fs-label">IOCs</span>
+        </div>
+        <div class="feed-stat">
+          <span class="fs-val">{{this.confidence}}%</span>
+          <span class="fs-label">Confidence</span>
+        </div>
+        <div class="feed-stat">
+          <span class="fs-val">{{this.lastUpdate}}</span>
+          <span class="fs-label">Updated</span>
+        </div>
+      </div>
+      <div class="feed-confidence-bar">
+        <div class="fc-fill" style="width:{{this.confidence}}%; background:{{this.color}}"></div>
+      </div>
+    </div>
+    {{/each}}
+  </div>
+</section>
+
+{{── Investigation Pipelines --}}
+<section class="panel">
+  <div class="panel-header">
+    <h2>🔬 Investigation Pipelines</h2>
+    <span class="panel-count">{{pipelines.length}} active</span>
+  </div>
+  <div class="pipelines-container">
+    {{#each pipelines}}
+    <div class="pipeline-card">
+      <div class="pipeline-header">
+        <div class="pipeline-name">{{this.name}}</div>
+        <span class="pipeline-status {{this.status}}">{{this.status}}</span>
+      </div>
+      <div class="pipeline-progress">
+        <div class="pp-bar">
+          <div class="pp-fill" style="width:{{this.progress}}%"></div>
+        </div>
+        <span class="pp-pct">{{this.progress}}%</span>
+      </div>
+      <div class="pipeline-flow">
+        {{#each this.steps}}
+        <div class="pf-step {{#if (eq @index ../this.currentStep)}}active{{/if}} {{#if (gt ../this.currentStep @index)}}completed{{/if}}">
+          <div class="pf-dot"></div>
+          <div class="pf-label">{{this}}</div>
+          {{#unless @last}}<div class="pf-connector"></div>{{/unless}}
+        </div>
+        {{/each}}
+      </div>
+      <div class="pipeline-meta">Started {{this.startedAgo}} min ago • Step {{inc this.currentStep}}/{{this.steps.length}}</div>
+    </div>
+    {{/each}}
+  </div>
+</section>
+
+{{!-- Two-column: Alerts + Timeline/IOCs --}}
+<section class="triple-panel">
+  {{!-- Alerts --}}
+  <div class="panel alerts-panel">
+    <div class="panel-header">
+      <h2>🚨 Active Alerts</h2>
+      <span class="panel-count">{{alerts.length}} total</span>
+    </div>
+    <div class="alert-filters">
+      <button class="af-btn active" onclick="filterAlerts('all')">All</button>
+      <button class="af-btn af-critical" onclick="filterAlerts('critical')">Critical</button>
+      <button class="af-btn af-high" onclick="filterAlerts('high')">High</button>
+      <button class="af-btn af-medium" onclick="filterAlerts('medium')">Medium</button>
+      <button class="af-btn af-low" onclick="filterAlerts('low')">Low</button>
+    </div>
+    <div class="alerts-list" id="alertsList">
+      {{#each alerts}}
+      <div class="alert-card severity-{{severityClass this.severity}}" data-severity="{{severityClass this.severity}}">
+        <div class="alert-header">
+          <span class="alert-severity {{severityClass this.severity}}">{{this.severity}}</span>
+          <span class="alert-id">{{this.id}}</span>
+        </div>
+        <div class="alert-title">{{this.title}}</div>
+        <div class="alert-details">
+          <span class="ad-host">🖥️ {{this.host}}</span>
+          <span class="ad-source">📡 {{this.source}}</span>
+          <span class="ad-time">🕐 {{this.timestamp}}</span>
+        </div>
+        <div class="alert-iocs">
+          {{#each this.iocs}}
+          <span class="ioc-tag">{{this}}</span>
+          {{/each}}
+        </div>
+        <div class="alert-footer">
+          <span class="alert-status {{this.status}}">{{this.status}}</span>
+          <span class="alert-assignee">👤 {{this.assignee}}</span>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  {{!-- Attack Timeline --}}
+  <div class="panel timeline-panel">
+    <div class="panel-header">
+      <h2>📊 Attack Timeline</h2>
+    </div>
+    <div class="timeline">
+      {{#each timeline}}
+      <div class="tl-entry severity-{{this.severity}}">
+        <div class="tl-time">{{this.time}}</div>
+        <div class="tl-dot">{{this.icon}}</div>
+        <div class="tl-content">
+          <div class="tl-event">{{this.event}}</div>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  {{!-- IOCs --}}
+  <div class="panel ioc-panel">
+    <div class="panel-header">
+      <h2>🎯 IOC Cards</h2>
+      <span class="panel-count">{{iocs.length}} tracked</span>
+    </div>
+    <div class="ioc-grid">
+      {{#each iocs}}
+      <div class="ioc-card">
+        <div class="ioc-type-badge">{{this.type}}</div>
+        <div class="ioc-value">{{this.value}}</div>
+        <div class="ioc-threat">{{this.threat}}</div>
+        <div class="ioc-confidence">
+          <div class="ic-bar"><div class="ic-fill" style="width:{{this.confidence}}%"></div></div>
+          <span class="ic-val">{{this.confidence}}%</span>
+        </div>
+        <div class="ioc-tags">
+          {{#each this.tags}}
+          <span class="ioc-tag-sm">{{this}}</span>
+          {{/each}}
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+</section>
+
+{{!-- AI Agents Performance --}}
+<section class="panel">
+  <div class="panel-header">
+    <h2>🤖 AI Agent Performance</h2>
+    <span class="panel-badge">Real-time</span>
+  </div>
+  <div class="agents-table">
+    <div class="at-header">
+      <div class="at-col">Agent</div>
+      <div class="at-col">Model</div>
+      <div class="at-col">Context</div>
+      <div class="at-col">Tasks</div>
+      <div class="at-col">Accuracy</div>
+      <div class="at-col">CPU</div>
+      <div class="at-col">Memory</div>
+      <div class="at-col">Status</div>
+    </div>
+    {{#each agents}}
+    <div class="at-row">
+      <div class="at-col at-name">
+        <span class="agent-dot {{this.status}}"></span>
+        {{this.name}}
+      </div>
+      <div class="at-col at-model">{{this.model}}</div>
+      <div class="at-col at-tokens">{{this.tokens}}</div>
+      <div class="at-col at-tasks">{{this.tasksCompleted}}</div>
+      <div class="at-col at-accuracy">
+        <div class="acc-bar"><div class="acc-fill" style="width:{{this.accuracy}}%"></div></div>
+        <span>{{this.accuracy}}%</span>
+      </div>
+      <div class="at-col">
+        <div class="usage-bar"><div class="usage-fill cpu" style="width:{{this.cpu}}%"></div></div>
+        <span class="usage-val">{{this.cpu}}%</span>
+      </div>
+      <div class="at-col">
+        <div class="usage-bar"><div class="usage-fill mem" style="width:{{this.memory}}%"></div></div>
+        <span class="usage-val">{{this.memory}}%</span>
+      </div>
+      <div class="at-col"><span class="status-badge {{this.status}}">{{this.status}}</span></div>
+    </div>
+    {{/each}}
+  </div>
+</section>
+
+<footer class="dashboard-footer">
+  <span>SentinelAI v1.4.0 • AI-Powered Threat Detection SOC</span>
+  <span>Powered by MiMo V2.5 Pro • 5 Feeds • 4 Agents • 3 Pipelines</span>
+</footer>

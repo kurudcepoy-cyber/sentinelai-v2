@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>SentinelAI - Threat Detection SOC</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/style.css"></head><body>
+<nav class="topbar"><div class="nav-brand"><span class="brand-icon">🛡️</span><span class="brand-text">SentinelAI</span></div><div class="nav-links"><a href="/" class="nl active">Dashboard</a></div><div class="nav-right"><span class="threat-level">⚠ THREAT LEVEL: ELEVATED</span><span class="nav-stat"><%= stats.totalAlerts %> alerts</span></div></nav>
+<main class="main">
+<div class="hero"><h1>🛡️ AI-Powered Threat Detection SOC</h1><p>Real-time threat intelligence, incident response, and digital forensics</p></div>
+<div class="stats-row">
+<div class="stat-card"><span class="s-icon">🎯</span><span class="s-val"><%= stats.totalThreats %></span><span class="s-label">Active Threats</span></div>
+<div class="stat-card"><span class="s-icon">🔴</span><span class="s-val"><%= stats.criticalThreats %></span><span class="s-label">Critical</span></div>
+<div class="stat-card"><span class="s-icon">🚨</span><span class="s-val"><%= stats.totalAlerts %></span><span class="s-label">Alerts</span></div>
+<div class="stat-card"><span class="s-icon">⚡</span><span class="s-val"><%= stats.activeThreats %></span><span class="s-label">Active</span></div>
+<div class="stat-card"><span class="s-icon">🪙</span><span class="s-val"><%= (stats.totalTokens/1000000).toFixed(1) %>M</span><span class="s-label">Tokens</span></div>
+</div>
+<h2>🎯 Threat Intelligence</h2>
+<div class="threats-grid">
+<% threats.forEach(t => { %>
+<a href="/threat/<%= t.id %>" class="threat-card threat-<%= t.severity %>">
+<div class="tc-header"><span class="tc-type"><%= t.type %></span><span class="tc-sev sev-<%= t.severity %>">● <%= t.severity %></span></div>
+<h3><%= t.name %></h3>
+<div class="tc-target">Target: <%= t.target %></div>
+<div class="tc-iocs"><% t.indicators.slice(0,2).forEach(i => { %><span class="ioc-tag"><%= i %></span><% }) %></div>
+<div class="tc-ttps"><% t.ttps.forEach(tp => { %><span class="ttp-badge"><%= tp %></span><% }) %></div>
+<div class="tc-meta"><span><%= t.lastSeen %></span><span>Confidence: <span class="tc-confidence"><%= t.confidence %>%</span></span><span><%= t.status %></span></div>
+</a><% }) %>
+</div>
+<div class="split-row">
+<div class="panel"><h2>🚨 Alerts</h2>
+<% alerts.forEach(a => { %>
+<div class="alert-item alert-<%= a.severity %>"><span class="alert-sev"><%= a.severity %></span><p><%= a.message %></p><span class="alert-meta"><%= a.time %> · <%= a.source %></span></div>
+<% }) %>
+<button class="btn-analyze" onclick="runAnalysis()">🤖 AI Analyze</button><div id="aiResult" style="display:none" class="ai-result"></div>
+</div>
+<div class="panel"><h2>🤖 AI Agents</h2>
+<% agents.forEach(ag => { %>
+<div class="agent-card"><div class="ag-header"><h4><%= ag.name %></h4><span class="ag-model"><%= ag.model %></span></div><p class="ag-role"><%= ag.role %></p><div class="ag-stats"><span><%= ag.runs %> runs</span><span><%= (ag.tokens/1000000).toFixed(1) %>M tokens</span></div></div>
+<% }) %>
+</div>
+</div>
+</main>
+<script>async function runAnalysis(){const el=document.getElementById("aiResult");el.style.display="block";el.innerHTML="🤖 Analyzing threat patterns...";const r=await fetch("/api/analyze",{method:"POST"});const d=await r.json();el.innerHTML="<h4>AI Analysis</h4><p>"+d.analysis+"</p><h4>Recommendations:</h4><ul>"+d.recommendations.map(r=>"<li>"+r+"</li>").join("")+"</ul>";}</script>
+</body></html>
